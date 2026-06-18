@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+<div  class="camiseta-container">
+    <svg id ="camiseta-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="599" height="400" viewBox="0 0 599 400">
+<desc>Created with SVGMaker Editor 3.0.0</desc>
+<defs>
+</defs>
+<path id="mangaizq" class="parte-camiseta"  transform="translate(0,0)" style="stroke: rgb(0,0,0); stroke-width: 2; vector-effect="non-scaling-stroke" stroke-linecap="round" d="M149.6825 75.4831L165.6985 113.4983 153.0192 178.1908 74.2738 172.1884 63.5964 100.1596Z"/>
+<path id="mangader" class="parte-camiseta"  transform="translate(0,0)" style="stroke: rgb(0,0,0); stroke-width: 2; vector-effect="non-scaling-stroke" stroke-linecap="round" d="M451.3175 76.15L434.6341 112.1644 447.3135 180.1916 527.3936 174.1892 537.4036 100.8265Z"/>
+<path id="nose" class="parte-camiseta"  transform="translate(0,0)" style="stroke: rgb(0,0,0); stroke-width: 2; fill: none" vector-effect="non-scaling-stroke" stroke-linecap="round" d="M401.9348 102.1604L387.2534 147.5119 377.9107 196.198 375.2414 232.8793 377.9107 270.8945 388.5881 317.5798 395.2614 345.591"/>
+<path id="torso" class="parte-camiseta"  transform="translate(0,0)" style="stroke: rgb(0,0,0); stroke-width: 2; vector-effect="non-scaling-stroke" stroke-linecap="round" d="M396.5961 346.258L359.2254 355.595 321.8547 358.9297 287.1533 358.9297 253.7866 356.9289 225.7586 352.9273 205.0712 344.9241 217.7506 289.5686 221.7546 257.5559 223.7566 218.8737 219.7526 190.1956 215.7486 162.1844 207.0732 124.1692 198.3979 100.8265 243.1093 86.821 251.7846 108.1628 266.466 120.8345 291.8247 126.17 313.8467 126.17 332.532 120.8345 348.548 110.8306 356.5561 87.4879 403.2694 102.1604"/>
+<path id="cuello"  class="parte-camiseta"  transform="translate(0,0)" style="stroke: rgb(0,0,0); stroke-width: 2; vector-effect="non-scaling-stroke" stroke-linecap="round" d="M250.45 16.126L253.7866 44.1372 281.8146 47.4719 305.8387 48.1388 332.532 46.805 346.546 43.4703 348.548 16.793 361.2274 18.1268 356.5561 55.4751 321.1873 60.1436 297.1633 60.8106 259.1253 56.809 243.7766 54.1412 237.1033 17.4599Z"/>
+</svg>
+</div>
+<!-- Selector de color y botones -->
+<div>
+  <input type="color" id="color-picker" value="#ffffff" />
+  <button id="btn-guardar">Guardar Diseño</button>
+  <button id="btn-limpiar">Reiniciar Colores</button>
+</div>
+
+<script>
+    // Referencias a elementos del DOM
+const svg = document.getElementById('camiseta-svg');
+const colorPicker = document.getElementById('color-picker');
+const btnGuardar = document.getElementById('btn-guardar');
+const btnLimpiar = document.getElementById('btn-limpiar');
+
+let parteSeleccionada = null; // elemento SVG actualmente seleccionado por el usuario
+
+// Event listener para seleccionar parte de la camiseta al hacer click
+svg.addEventListener('click', (event) => {
+  if (event.target.classList.contains('parte-camiseta')) {
+    parteSeleccionada = event.target;  // establece la parte clickeada como seleccionada
+    // Opcional: resaltar de alguna forma la parte seleccionada, o mostrar su nombre
+    console.log('Parte seleccionada:', parteSeleccionada.id);
+    // Actualizar el colorPicker al color actual de la parte
+    const colorActual = parteSeleccionada.getAttribute('fill');
+    colorPicker.value = colorActual;
+  }
+});
+
+// Event listener para cambiar color de la parte seleccionada
+colorPicker.addEventListener('input', (event) => {
+  if (parteSeleccionada) {
+    parteSeleccionada.setAttribute('fill', event.target.value);
+  }
+});
+
+// Botón para reiniciar todos los colores a blanco
+btnLimpiar.addEventListener('click', () => {
+  document.querySelectorAll('.parte-camiseta').forEach(el => {
+    el.setAttribute('fill', '#ffffff');
+  });
+});
+
+btnGuardar.addEventListener('click', async () => {
+  // Obtener colores actuales de cada parte
+  const diseño = {
+    torsoColor: document.getElementById('torso').getAttribute('fill'),
+    mangaIzqColor: document.getElementById('mangaizq').getAttribute('fill'),
+    mangaDerColor: document.getElementById('mangader').getAttribute('fill'),
+    cuelloColor: document.getElementById('cuello').getAttribute('fill')
+  };
+  
+  // Enviar via fetch al servidor
+  const resp = await fetch('/api/camisetas', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(diseño)
+  });
+  const data = await resp.json();
+  console.log('Diseño guardado en servidor:', data);
+});
+ 
+
+</script>
+
+</body>
+</html>
